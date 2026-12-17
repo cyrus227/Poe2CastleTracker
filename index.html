@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conquerors of Wraeclast 城堡追蹤</title>
+<style>
+  body { background:#101216; color:#d8dce4; font-family:system-ui,"Noto Sans TC",sans-serif; margin:0; padding:20px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .meta { color:#8a91a0; font-size:13px; margin-bottom:16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+  .card { background:#181b21; border:1px solid #262b35; border-radius:8px; padding:14px; }
+  .card h2 { font-size:15px; margin:0 0 10px; color:#f0f2f6; }
+  .bar { height:14px; border-radius:3px; margin:4px 0 10px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  td, th { padding:4px 6px; text-align:left; border-bottom:1px solid #232833; }
+  .empty { color:#8a91a0; font-size:13px; }
+  canvas { width:100%; height:auto; background:#0c0e11; border-radius:6px; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+</style>
+</head>
+<body>
+<h1>Conquerors of Wraeclast 城堡追蹤</h1>
+<div class="meta" id="meta">載入資料中…（若失敗，執行 refresh-and-open.bat，或 py tracker.py fetch-and-build 後重新整理）</div>
+<div class="grid">
+  <section class="card"><h2>勢力佔比</h2><div id="stats"></div></section>
+  <section class="card"><h2>Atlas 座標散點圖</h2><canvas id="map" width="640" height="520"></canvas><div id="legend" class="meta"></div></section>
+  <section class="card"><h2>最近易主（累積快照比對）</h2><div id="changes"></div></section>
+  <section class="card"><h2>勢力趨勢（最近 12 份快照）</h2><div id="trend"></div></section>
+  <section class="card"><h2>最近佔領</h2><div id="recent"></div></section>
+  <section class="card"><h2>Under Attack</h2><div id="attack"></div></section>
+  <section class="card"><h2>Blood Moon</h2><div id="blood"></div></section>
+</div>
+<script src="data.js"></script>
+<script>
+const COLORS = { Ezomyte:"#e0a458", Maraketh:"#58b7e0", Karui:"#7ed957" };
+const colorOf = f => COLORS[f] || "#b8bec9";
+const fmtTime = iso => iso ? new Date(iso).toLocaleString("zh-Hant", {hour12:false}) : "—";
+function table(rows, cols) {
+  if (!rows.length) return '<p class="empty">無資料</p>';
+  return "<table><tr>" + cols.map(c => "<th>" + c[0] + "</th>").join("") + "</tr>" +
+    rows.map(r => "<tr>" + cols.map(c => "<td>" + c[1](r) + "</td>").join("") + "</tr>").join("") + "</table>";
+}
+function render(d) {
+  document.getElementById("meta").textContent =
+    `共 ${d.total_castles} 座城堡｜來源更新 ${fmtTime(d.source_last_update)}｜產生 ${fmtTime(d.generated_at)}｜快照 ${d.snapshot_count} 份`;
+  document.getElementById("stats").innerHTML = d.faction_stats.map(s =>
+    `<div><span class="dot" style="background:${colorOf(s.faction)}"></span>${s.faction}：${s.castles} 座（${s.percent}%）</div>` +
+    `<div class="bar" style="background:${colorOf(s.faction)};width:${s.percent}%"></div>`).join("");
+  document.getElementById("changes").innerHTML = table(d.ownership_changes, [
+    ["城堡", r => "#" + r.castle],
+    ["易主", r => `${r.from_faction} → ${r.to_faction}`],
+    ["佔領時間", r => fmtTime(r.captured)]]);
+  document.getElementById("recent").innerHTML = table(d.recent_captures, [
+    ["城堡", r => "#" + r.castle],
+    ["勢力", r => `<span class="dot" style="background:${colorOf(r.faction)}"></span>${r.faction}`],
+    ["佔領時間", r => fmtTime(r.captured)]]);
+  const factions = d.faction_stats.map(s => s.faction);
+  document.getElementById("trend").innerHTML = table(
+    (d.faction_history || []).slice(-12).reverse(),
+    [["時間", r => fmtTime(r.time)],
+     ...factions.map(f => [f, r => (r.counts || {})[f] ?? 0])]);
+  const flagCols = [["城堡", r => "#" + r.castle], ["勢力", r => r.faction]];
+  document.getElementById("attack").innerHTML = table(d.under_attack, flagCols);
+  document.getElementById("blood").innerHTML = table(d.blood_moon, flagCols);
+  document.getElementById("legend").innerHTML = d.faction_stats.map(s =>
+    `<span class="dot" style="background:${colorOf(s.faction)}"></span>${s.faction}`).join("　") +
+    "　紅圈＝Under Attack";
+  const cv = document.getElementById("map"), ctx = cv.getContext("2d");
+  const xs = d.castles.map(c => c.block_x), ys = d.castles.map(c => c.block_y);
+  const pad = 30, x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const px = x => pad + (x - x0) / Math.max(1, x1 - x0) * (cv.width - pad * 2);
+  const py = y => cv.height - pad - (y - y0) / Math.max(1, y1 - y0) * (cv.height - pad * 2);
+  for (const c of d.castles) {
+    ctx.beginPath();
+    ctx.arc(px(c.block_x), py(c.block_y), 5 + Math.min(6, c.relative_strength * 6), 0, Math.PI * 2);
+    ctx.fillStyle = colorOf(c.faction); ctx.fill();
+    if (Object.keys(c.flags || {}).some(k => k.toLowerCase().includes("underattack") && c.flags[k])) {
+      ctx.beginPath(); ctx.arc(px(c.block_x), py(c.block_y), 13, 0, Math.PI * 2);
+      ctx.strokeStyle = "#ff5252"; ctx.lineWidth = 2; ctx.stroke();
+    }
+    ctx.fillStyle = "#d8dce4"; ctx.font = "10px sans-serif";
+    ctx.fillText(c.index, px(c.block_x) + 8, py(c.block_y) + 3);
+  }
+}
+if (window.CASTLE_DATA) {
+  render(window.CASTLE_DATA);
+} else {
+  fetch("data.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(render)
+    .catch(e => {
+      document.getElementById("meta").textContent = "資料載入失敗：" + e.message +
+        "。請執行 refresh-and-open.bat（或 py tracker.py fetch-and-build）產生 data.js 後重新整理。";
+    });
+}
+</script>
+</body>
+</html>

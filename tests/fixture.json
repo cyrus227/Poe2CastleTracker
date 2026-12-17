@@ -1,0 +1,110 @@
+{
+ "meta": {
+  "last_update": "2026-12-17T10:31:54Z"
+ },
+ "data": [
+  {
+   "index": 0,
+   "block_x": -2,
+   "block_y": 12,
+   "captured": "2026-12-14T12:56:54Z",
+   "faction": "Ezomyte",
+   "relative_strength": 0.757133,
+   "commanders": 29,
+   "adjacent_castle_indices": [
+    34,
+    43,
+    68,
+    77
+   ],
+   "flags": {}
+  },
+  {
+   "index": 1,
+   "block_x": -8,
+   "block_y": 14,
+   "captured": "2026-12-15T01:01:22Z",
+   "faction": "Maraketh",
+   "relative_strength": 0.451621,
+   "commanders": 6,
+   "adjacent_castle_indices": [
+    91,
+    50
+   ],
+   "flags": {
+    "UnderAttack": true
+   }
+  },
+  {
+   "index": 2,
+   "block_x": 7,
+   "block_y": 10,
+   "captured": "2026-12-17T04:59:18Z",
+   "faction": "Maraketh",
+   "relative_strength": 0.842741,
+   "commanders": 9,
+   "adjacent_castle_indices": [
+    9,
+    85,
+    26,
+    67,
+    22
+   ],
+   "flags": {
+    "BloodMoon": true
+   }
+  },
+  {
+   "index": 3,
+   "block_x": -14,
+   "block_y": 3,
+   "captured": "2026-12-16T12:39:34Z",
+   "faction": "Karui",
+   "relative_strength": 0.671871,
+   "commanders": 3,
+   "adjacent_castle_indices": [
+    23,
+    90,
+    28,
+    58,
+    45
+   ],
+   "flags": {}
+  },
+  {
+   "index": 4,
+   "block_x": 8,
+   "block_y": 4,
+   "captured": "2026-12-15T10:33:41Z",
+   "faction": "Karui",
+   "relative_strength": 0,
+   "commanders": 89,
+   "adjacent_castle_indices": [
+    7,
+    93,
+    31,
+    10,
+    42
+   ],
+   "flags": {}
+  },
+  {
+   "index": 5,
+   "block_x": 11,
+   "block_y": 13,
+   "captured": "2026-12-16T16:29:43Z",
+   "faction": "Maraketh",
+   "relative_strength": 0.822046,
+   "commanders": 1,
+   "adjacent_castle_indices": [
+    82,
+    76,
+    85,
+    67,
+    96,
+    38
+   ],
+   "flags": {}
+  }
+ ]
+}
