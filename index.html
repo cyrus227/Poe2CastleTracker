@@ -21,7 +21,7 @@
 </head>
 <body>
 <h1>Conquerors of Wraeclast 城堡追蹤</h1>
-<div class="meta" id="meta">載入資料中…（若失敗，執行 refresh-and-open.bat，或 py tracker.py fetch-and-build 後重新整理）</div>
+<div class="meta" id="meta">載入資料中…</div>
 <div class="grid">
   <section class="card"><h2>勢力佔比</h2><div id="stats"></div></section>
   <section class="card"><h2>Atlas 座標散點圖</h2><canvas id="map" width="640" height="520"></canvas><div id="legend" class="meta"></div></section>
@@ -83,16 +83,20 @@ function render(d) {
     ctx.fillText(c.index, px(c.block_x) + 8, py(c.block_y) + 3);
   }
 }
-if (window.CASTLE_DATA) {
-  render(window.CASTLE_DATA);
-} else {
-  fetch("data.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(render)
-    .catch(e => {
-      document.getElementById("meta").textContent = "資料載入失敗：" + e.message +
-        "。請執行 refresh-and-open.bat（或 py tracker.py fetch-and-build）產生 data.js 後重新整理。";
-    });
+async function loadData() {
+  // 網頁版：抓最新 data.json（每 5 分鐘自動更新）；本機 file:// 版：用同資料夾 data.js。
+  if (location.protocol.startsWith("http")) {
+    try {
+      const r = await fetch("data.json?t=" + Date.now(), { cache: "no-store" });
+      if (r.ok) { render(await r.json()); return; }
+    } catch (e) { /* fall through to bundled data */ }
+  }
+  if (window.CASTLE_DATA) { render(window.CASTLE_DATA); return; }
+  document.getElementById("meta").textContent =
+    "資料載入失敗。請重新整理；本機開啟時需同資料夾有 data.js。";
 }
+loadData();
+if (location.protocol.startsWith("http")) setInterval(loadData, 5 * 60 * 1000);
 </script>
 </body>
 </html>

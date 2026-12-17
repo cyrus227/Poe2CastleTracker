@@ -18,9 +18,10 @@ private repo 的 Actions 用量計入每月免費額度（Free 約 2,000 Linux �
 每 job 不足 1 分鐘以 1 分鐘計）；每 30 分鐘一次約 1,440 次/月，
 留意其他 private repo 的 Actions 用量合計。
 
-## 本機執行
-- Windows：雙擊 `refresh-and-open.bat`
-- 或 `python3 tracker.py fetch-and-build` 後直接開啟 `index.html`
-- 測試：`python3 -m unittest discover -s tests`
+## 瀏覽
+直接開 GitHub Pages 網址即可，頁面每 5 分鐘自動抓最新 `data.json`，不需本機程式。
+本機查看：直接開啟 `index.html`（讀同資料夾 `data.js`）。
+手動更新資料：`python3 tracker.py fetch-and-build`
+測試：`python3 -m unittest discover -s tests`
 
 詳細交接見 `AI_HANDOFF.md`。

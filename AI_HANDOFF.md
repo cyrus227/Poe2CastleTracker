@@ -2,7 +2,7 @@
 
 ## 狀態
 - 原型完成（2026-12-17）。官方 endpoint 實測成功，快照＋統計＋靜態頁可運作，測試 10/10 通過；同日 19:30 HKT 已取第三份快照並驗證真實易主事件；同日修正 `file://` 開啟時 `fetch(data.json)` 被瀏覽器擋（`Failed to fetch`）的問題。
-- 未推送 GitHub、未部署。
+- 已推送公開 GitHub repo（2026-12-17，initial commit `9fefd85`，14 檔含 4 份快照）；workflow 檔因 GitHub App 無 workflows 權限未推送，待使用者在 GitHub 網頁新增 `.github/workflows/snapshot.yml` 後自動抓取才生效；Pages 待使用者啟用（main/root）。
 - 定時快照已啟用（2026-12-17 使用者批准）：每 30 分鐘在 Muse 端執行 `fetch-and-build` 累積快照；無易主／新 Under Attack／Blood Moon 時靜默，有變化才回報。使用者要求停止時停用排程。
 - GitHub repo 版已備妥（未建立 repo）：`.github/workflows/snapshot.yml` 每 30 分鐘自動抓取＋commit 快照與資料檔，Pages 由 main/root 部署即可取代 Muse 排程。限制：GitHub App 無建立 repo 與 workflows 寫入權限，repo 須使用者手動建立、workflow 檔須使用者自行加入（或上傳整個 repo 套件）；Actions 排程可能延遲，公開 repo 60 天無活動會停用排程。private repo 亦可自動抓取（且無 60 天停用規則），但 GitHub Free 的 Pages 只支援公開 repo（private 需 Pro 以上、網站仍公開），且 Actions 用量計入每月免費額度（Free 約 2,000 Linux 分鐘、每 job 最少計 1 分鐘；每 30 分鐘約 1,440 次/月）。repo 上線並驗證首次自動 commit 後，應停用 Muse 端排程避免重複抓取。
 
@@ -12,7 +12,7 @@
 - 禮貌使用：快取間隔預設 5 分鐘、硬下限 5 分鐘（`--interval-minutes` 可調大，調小會被夾到 5）；`--force` 才強制抓取。`watch` 模式同間隔循環。
 
 ## 執行／測試
-Windows：雙擊 `refresh-and-open.bat`（自動以 `py -3`／`python` 抓取＋重建，再開啟 `index.html`），不需本機伺服器。
+瀏覽：開 GitHub Pages 網址，頁面每 5 分鐘自動抓最新 `data.json`；本機直接開 `index.html` 讀 `data.js`。不需 .bat／本機伺服器（`refresh-and-open.bat` 已移除）。註：官方 endpoint 無 CORS header，瀏覽器不能直接 fetch 即時資料，須經 Actions／排程產生 data 檔。
 ```bash
 cd poe2-castle-tracker
 python3 tracker.py fetch-and-build        # 抓取（受快取間隔限制）＋產生 data.json／data.js
